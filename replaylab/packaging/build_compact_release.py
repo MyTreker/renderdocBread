@@ -19,7 +19,7 @@ import zipfile
 from package_portable import (LEGACY_CORE_ALIAS, RELEASE_GUI, RELEASE_LAUNCHER, RELEASE_MANIFEST, RELEASE_ROOT,
                               copy_tree, release_files, standard_update_archive_name, zip_compress_type)
 from prepare_capabilities_bundle import verify
-from release_policy import load_policy
+from release_policy import SLANG_MODULE_CACHE, load_policy
 from runtime_inputs import fingerprint, REPO
 from host_runtime import SUPPORT, runtime_paths
 from version_policy import synchronize as check_versions, validate_runtime_version, validate_gui_version
@@ -108,7 +108,7 @@ def compose(base, capabilities, runtime, gui, output, *, replay_bindings=None, r
             return path.removeprefix("replaylab/tools/").split("/", 1)[0] in core_tools
         retained = {path: record for path, record in before.items()
                     if not path.startswith((CAPS, "replaylab/" + SUPPORT + "/", *owned)) and path not in additions
-                    and retained_tool(path)
+                    and retained_tool(path) and path.casefold() != SLANG_MODULE_CACHE
                     and "__pycache__" not in Path(path).parts and Path(path).suffix not in {".pyc", ".pyo"}}
         if len(set(old.namelist())) != len(old.namelist()):
             raise ValueError("Base release has duplicate archive members")

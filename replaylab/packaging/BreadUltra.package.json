@@ -8,7 +8,7 @@
   "versioning": {
     "scheme": "renderdoc-extension/v1",
     "upstreamHeader": "renderdoc/api/replay/version.h",
-    "extensionRevision": 147,
+    "extensionRevision": 148,
     "revisionPolicy": "monotonic",
     "displayPrefix": "v"
   },
@@ -76,7 +76,8 @@
       "standard_feature_inventory", "shader_toolchain", "privacy_and_relative_paths",
       "main_executable_identity", "embedded_windows_uac_manifests",
       "launcher_opens_multiple_elevated_main_instances",
-      "relocated_startup_and_portable_profiles", "final_zip_members_and_sha256"
+      "relocated_startup_and_portable_profiles", "exclude_slang_module_cache",
+      "final_zip_members_and_sha256"
     ],
     "requiredUpdateChecksWhenChanged": [
       "previous_public_release_installs_candidate",

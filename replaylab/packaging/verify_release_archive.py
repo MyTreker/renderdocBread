@@ -10,7 +10,7 @@ import re
 import stat
 import zipfile
 
-from release_policy import CONFIG_PATH, load_policy
+from release_policy import CONFIG_PATH, SLANG_MODULE_CACHE, load_policy
 
 RUNTIME_MANIFEST = "replaylab/replaylab-runtime-manifest.json"
 SHA256 = re.compile(r"[a-f0-9]{64}")
@@ -77,6 +77,7 @@ def manifest_file_index(manifest, manifest_name):
         name = record.get("path")
         require(safe_relative_name(name), f"Unsafe manifest file path: {name!r}")
         folded = name.casefold()
+        require(folded != SLANG_MODULE_CACHE, f"Runtime-generated Slang module cache in manifest: {name!r}")
         require(folded not in casefold_paths, f"Duplicate or case-colliding manifest file: {name!r}")
         size = record.get("size")
         checksum = record.get("sha256")
@@ -170,6 +171,7 @@ def verify_archive(
         "extractedBytes": sum(record["size"] for record in records.values()) + len(manifest_bytes),
         "files": manifest["files"],
         "checks": ["archive-sha256", "exact-safe-unique-member-set", "member-sizes-and-sha256",
+                   "exclude-slang-module-cache",
                    "standard-release-inventory", "legacy-core-alias", "frozen-runtime-source-fingerprint"],
     }
     if audit_path is not None:

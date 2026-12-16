@@ -39,7 +39,7 @@ def config():
     }
 
 
-def write_archive(tmp_path, config, *, omit=None, alias=b"core", manifest_changes=None,
+def write_archive(tmp_path, config, *, omit=None, alias=b"core", manifest_changes=None, extra_files=None,
                   member_changes=None, extra_members=(), archive_version=VERSION):
     layout, update = config["portableLayout"], config["autoUpdate"]
     archive = tmp_path / update["archiveTemplate"].format(version=archive_version)
@@ -55,6 +55,7 @@ def write_archive(tmp_path, config, *, omit=None, alias=b"core", manifest_change
     }
     if omit is not None:
         del files[omit]
+    files.update(extra_files or {})
     manifest = {
         "product": config["product"],
         "platform": config["platform"],
@@ -81,6 +82,13 @@ def write_archive(tmp_path, config, *, omit=None, alias=b"core", manifest_change
 
 def checksum_path(archive):
     return archive.with_name(archive.name + ".sha256")
+
+
+def test_rejects_runtime_cache_even_with_valid_hashes(tmp_path, config):
+    cache = "integrations/shader-language-server/Slang-GLSL-Module.bin"
+    archive = write_archive(tmp_path, config, extra_files={cache: b"regenerated"})
+    with pytest.raises(ValueError, match="Slang module cache"):
+        verify_archive(archive, config)
 
 
 def test_verify_archive_matches_audit_and_build_outputs(tmp_path, config):

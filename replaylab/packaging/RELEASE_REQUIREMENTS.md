@@ -101,6 +101,9 @@ Development 应用均不构成打包或发布授权。
   保留兼容用的 ReplayLab 标识。主程序使用 `RdcBread`，助手品牌使用 Bread AI，发布格式见第 7 节。
 - UI/bridge 有变化时遵守根目录本地化规范，完成翻译同步、完整性检查及 GUI 重链接。
   单独修改本文等构建说明，不要求重建已经交付的二进制包。
+- Slang 会在运行时重写 `integrations/shader-language-server/slang-glsl-module.bin`。
+  完整组包和增量组包都须从 ZIP 和安装清单排除该缓存，即使封存输入或旧包包含它。
+  保留语言服务的程序、库、许可证和校验记录。旧版更新器会保留已被重写的缓存。
 
 ## 4. 隔离构建，不覆盖运行程序
 

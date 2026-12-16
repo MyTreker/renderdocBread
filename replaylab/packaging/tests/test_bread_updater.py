@@ -93,7 +93,11 @@ def test_update_preserves_data_and_recovers_from_failure(tmp_path, launcher, fai
         new[EXE] = b"launcher fixture should not execute during installer restart"
         new["RdcBread.exe"] = launcher
         new["BreadCore.dll"] = new.pop("renderdoc.dll")
+    # Releases through v1.46.147 tracked this cache. Slang has since rewritten
+    # it on disk, and the new manifest deliberately omits it (#39).
+    cache = "integrations/shader-language-server/slang-glsl-module.bin"
     personal = {
+        cache: b"runtime-generated module",
         "RenderDoc.config": b"user layout and preferences",
         "projects/example.rdc": b"capture",
         "replaylab/chat/history.json": b"saved conversation",
@@ -104,7 +108,7 @@ def test_update_preserves_data_and_recovers_from_failure(tmp_path, launcher, fai
         path = app / relative
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
-    old_manifest = manifest("1.13.127", old, old_product)
+    old_manifest = manifest("1.13.127", {**old, cache: b"original module"}, old_product)
     old_manifest_name = f"{old_product}.manifest.json"
     (app / old_manifest_name).write_bytes(old_manifest)
     if failure == "traversal":

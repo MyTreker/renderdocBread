@@ -8,6 +8,9 @@ from pathlib import Path
 from version_policy import CONFIG, REPO, synchronize
 
 CONFIG_PATH = REPO / CONFIG
+# Slang rewrites this file at runtime. Published installers reject overwriting
+# a modified file if it is still listed in the incoming manifest.
+SLANG_MODULE_CACHE = "integrations/shader-language-server/slang-glsl-module.bin"
 
 
 def validate_policy(config):
@@ -54,7 +57,7 @@ def validate_policy(config):
         "requireExplicitApprovalFor": {"commit", "push", "open_pull_request", "merge", "delete_branch",
                                        "build_release_package", "tag", "upload", "publish"},
         "requiredArtifactChecks": {"main_executable_identity", "embedded_windows_uac_manifests", "final_zip_members_and_sha256",
-                                   "launcher_opens_multiple_elevated_main_instances",
+                                   "launcher_opens_multiple_elevated_main_instances", "exclude_slang_module_cache",
                                    "relocated_startup_and_portable_profiles"},
         "requiredUpdateChecksWhenChanged": {"previous_public_release_installs_candidate", "update_failure_rolls_back"},
         "requiredPublicReleaseChecks": {"verify_origin_default_branch_commit_and_tag",

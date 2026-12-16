@@ -16,7 +16,7 @@ from pathlib import Path
 from build_fs import long_path, logical_path, temporary_directory
 from file_hashes import digest, warm_digests
 from host_runtime import MANIFEST as HOST_MANIFEST, SUPPORT as HOST_SUPPORT, runtime_paths
-from release_policy import CONFIG_PATH, load_policy
+from release_policy import CONFIG_PATH, SLANG_MODULE_CACHE, load_policy
 from version_policy import synchronize as check_versions, validate_runtime_version, validate_gui_output
 
 REPO = Path(__file__).resolve().parents[2]
@@ -100,6 +100,7 @@ def release_files(root):
             physical = {r["path"] for r in value["physicalFiles"]} | {"bread-capabilities.json"}
     return [p for p in sorted(root.rglob("*")) if p.is_file()
             and "__pycache__" not in p.parts and p.suffix.lower() not in {".pyc", ".pyo"}
+            and p.relative_to(root).as_posix().casefold() != SLANG_MODULE_CACHE
             and (physical is None or not p.is_relative_to(capsule) or p.relative_to(capsule).as_posix() in physical)]
 
 

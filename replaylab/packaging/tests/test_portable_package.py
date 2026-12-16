@@ -108,6 +108,12 @@ def test_full_assembler_core_default_ignores_installed_optional_and_unknown_tool
     gui = tmp_path / "gui.exe"; gui.write_bytes(b"gui")
     gui.with_name("RenderDocBread.exe").write_bytes(b"launcher")
     gui.with_name("BreadCore.dll").write_bytes(b"core")
+    provider = application / "integrations/shader-language-server"
+    provider.mkdir(parents=True)
+    cache = provider / "slang-glsl-module.bin"
+    cache.write_bytes(b"sealed cache")
+    (provider / "slang-compiler.dll").write_bytes(b"compiler")
+    (provider / "other.bin").write_bytes(b"data")
     crt = tmp_path / "crt"; crt.mkdir()
     (crt / "vcruntime140.dll").write_bytes(b"fixture CRT")
     uex = tmp_path / "uex"; uex.mkdir()
@@ -124,7 +130,11 @@ def test_full_assembler_core_default_ignores_installed_optional_and_unknown_tool
         path.parent.mkdir(parents=True, exist_ok=True); path.write_text("unrequested")
     monkeypatch.setattr(package, "audit", lambda *a: None)  # Real audits run against the actual release.
     monkeypatch.setattr(package, "verify_compilers", lambda *a: None)
-    monkeypatch.setattr(package, "smoke", lambda *a: None)
+    def smoke(root):
+        # A tool can recreate its cache after staging.
+        (root / cache.relative_to(application)).write_bytes(b"regenerated")
+
+    monkeypatch.setattr(package, "smoke", smoke)
     config = {"rootFiles": ["BreadCore.dll"], "directories": [], "toolFiles": [], "toolDirectories": [],
               "product": "RenderDocBread", "platform": "windows-x64"}
     result = package.assemble(application, gui, runtime, uex, crt, tmp_path / "dist", config)
@@ -134,6 +144,13 @@ def test_full_assembler_core_default_ignores_installed_optional_and_unknown_tool
     assert receipt["passed"] is True and receipt["breadVersion"] == "test"
     assert receipt["mode"] == "package" and receipt["profile"] == "core"
     with zipfile.ZipFile(result) as archive:
+        relative = cache.relative_to(application).as_posix()
+        assert cache.read_bytes() == b"sealed cache"
+        assert "RenderDocBread/" + relative not in archive.namelist()
+        manifest = json.loads(archive.read("RenderDocBread/RenderDocBread.manifest.json"))
+        assert relative not in {item["path"] for item in manifest["files"]}
+        assert archive.read("RenderDocBread/integrations/shader-language-server/slang-compiler.dll") == b"compiler"
+        assert archive.read("RenderDocBread/integrations/shader-language-server/other.bin") == b"data"
         assert archive.read("RenderDocBread/RenderDocBread.exe") == b"launcher"
         assert archive.read("RenderDocBread/RdcBread.exe") == b"gui"
         assert archive.read("RenderDocBread/renderdoc.dll") == b"core"
