@@ -75,7 +75,7 @@ def verify(application):
                 'CheckUpdate_AllowChecks': False, 'Tips_HasSeenFirst': True,
             }), encoding='utf-8')
             before = (expected / 'UI.config').read_bytes()
-            from windows_profile_process import run_gui
+            from windows_profile_process import run_gui, verify_saved_profile_shutdown
             code = run_gui(application / RELEASE_GUI, fixture, env)
             output = root / 'result.json'
             evidence = json.loads(output.read_text(encoding='utf-8')) if output.is_file() else {}
@@ -88,6 +88,10 @@ def verify(application):
                 raise ValueError(f'Portable profile {name} did not save UI.config on normal exit')
             if (expected / 'UI.config').read_bytes() == before:
                 raise ValueError(f'Portable profile {name} did not update its initial UI settings')
+            # --ui-script suppresses the normal startup UI. Reopen the saved profile without
+            # it and require a clean process exit, even if writing UI.config succeeded.
+            if name == 'ascii':
+                verify_saved_profile_shutdown(application / RELEASE_GUI, window_title, env)
             ui_configs = list(root.rglob('UI.config'))
             core_configs = list(root.rglob('BreadUltra.conf')) + list(root.rglob('renderdoc.conf'))
             if ui_configs != [expected / 'UI.config'] or core_configs != [expected / 'BreadUltra.conf']:
@@ -95,7 +99,8 @@ def verify(application):
                                  f'UI={ui_configs}, core={core_configs}, expected={expected}')
             checks.append({'profile': name, 'explicitOverride': explicit,
                            'mainWindowVisible': True, 'windowTitle': window_title,
-                           'uiConfigSaved': True, 'coreConfigSaved': True})
+                           'uiConfigSaved': True, 'coreConfigSaved': True,
+                           'savedProfileShutdownChecked': name == 'ascii'})
             print(f'Portable profile passed: {ascii(name)}', flush=True)
     return checks
 

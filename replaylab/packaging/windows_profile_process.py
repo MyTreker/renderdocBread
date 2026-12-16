@@ -88,12 +88,14 @@ class _DesktopJob:
         user.GetWindow.restype = wt.HWND
         user.GetWindowThreadProcessId.argtypes = [wt.HWND, ctypes.POINTER(wt.DWORD)]
         user.GetWindowTextW.argtypes = [wt.HWND, wt.LPWSTR, ctypes.c_int]
+        user.PostMessageW.argtypes = [wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM]
         advapi.OpenProcessToken.argtypes = [wt.HANDLE, wt.DWORD, ctypes.POINTER(wt.HANDLE)]
         advapi.GetTokenInformation.argtypes = [
             wt.HANDLE, ctypes.c_int, ctypes.c_void_p, wt.DWORD, ctypes.POINTER(wt.DWORD)]
         self.job = self.desktop = None
         self.processes = []
         self.window_processes = {}
+        self.window_handles = {}
         self.desktop_name = 'BreadProfile' + uuid.uuid4().hex
 
     def __enter__(self):
@@ -157,6 +159,7 @@ class _DesktopJob:
 
     def main_windows(self, executable, title_prefix):
         windows = {}
+        self.window_handles.clear()
 
         @self.window_callback
         def visit(window, _):
@@ -167,13 +170,13 @@ class _DesktopJob:
                     pid = wt.DWORD()
                     self.user.GetWindowThreadProcessId(window, ctypes.byref(pid))
                     if pid.value:
-                        windows[pid.value] = title.value
+                        windows[pid.value] = (window, title.value)
             return True
 
         self.user.EnumDesktopWindows(self.desktop, visit, 0)
         expected = os.path.normcase(str(executable))
         instances = []
-        for pid, title in sorted(windows.items()):
+        for pid, (window, title) in sorted(windows.items()):
             # Query the window owner and hold its handle for shutdown synchronization.
             process = self.kernel.OpenProcess(0x101000, False, pid)  # SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION
             if not process:
@@ -186,6 +189,7 @@ class _DesktopJob:
                         and self.kernel.QueryFullProcessImageNameW(process, 0, path, ctypes.byref(size))
                         and os.path.normcase(path.value) == expected):
                     instances.append({'pid': pid, 'windowTitle': title, 'elevated': self.elevated(process)})
+                    self.window_handles[pid] = window
                     if pid not in self.window_processes:
                         self.window_processes[pid] = process
                         process = None
@@ -220,6 +224,31 @@ def run_gui(executable, fixture, environment, timeout=90):
     with _DesktopJob() as job:
         process = job.launch(executable, ['--ui-script', fixture], environment)
         return job.wait(process, timeout)
+
+
+def verify_saved_profile_shutdown(executable, title_prefix, environment):
+    """Exercise normal startup with a saved layout, including the delayed Python integration."""
+    with _DesktopJob() as job:
+        process = job.launch(executable, [], environment)
+        deadline = time.monotonic() + 90
+        close_after = None
+        while time.monotonic() < deadline:
+            job.main_windows(executable, title_prefix)
+            window = job.window_handles.get(process.pid)
+            if not window:
+                close_after = None
+            elif close_after is None:
+                # Let the startup timers run, then close only a still-visible window of this job.
+                close_after = time.monotonic() + 2
+            elif time.monotonic() >= close_after:
+                _check(job.user.PostMessageW(window, 0x0010, 0, 0))  # WM_CLOSE
+                code = job.wait(process, 30)
+                if code:
+                    raise RuntimeError(f'Closing the restored main window failed (exit 0x{code:08x})')
+                return
+            if job.kernel.WaitForSingleObject(process.process, 100) == 0:
+                raise RuntimeError(f'Main window exited before restoration (exit {job.wait(process, 0)})')
+        raise TimeoutError('The restored main window did not appear')
 
 
 def verify_launcher_instances(application, expected_window_prefix, launch_count):
