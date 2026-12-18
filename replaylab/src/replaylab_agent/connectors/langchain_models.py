@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import importlib
 from typing import Any, Mapping
+from urllib.parse import urlsplit
 
 from ..errors import ConfigurationError, ConnectorError
 from ..profiles import Profile, azure_endpoint_uses_v1
@@ -29,6 +30,21 @@ def _string_option(profile: Profile, name: str, default: str) -> str:
             f"profile '{profile.id}' options.{name} must be a string"
         )
     return value.strip()
+
+
+def openai_api_surface(profile: Profile) -> str:
+    """Select the same API for the model, attachments and tool-result encoding."""
+
+    default = "responses" if profile.provider.protocol == "openai-responses" else "chat"
+    entered_path = urlsplit(profile.base_url or "").path.rstrip("/").lower()
+    if entered_path.endswith("/chat/completions"):
+        default = "chat"
+    elif entered_path.endswith("/responses"):
+        default = "responses"
+    surface = _string_option(profile, "api", default).lower()
+    if surface not in {"chat", "responses"}:
+        raise ConfigurationError(f"profile '{profile.id}' options.api must be 'chat' or 'responses'")
+    return surface
 
 
 def _require_endpoint(profile: Profile) -> str:
@@ -144,16 +160,7 @@ def build_chat_model(
         if provider.auth == "none":
             api_key = _LOCAL_API_KEY_PLACEHOLDER
         module = _load("langchain_openai", profile)
-        default_surface = "responses" if protocol == "openai-responses" else "chat"
-        from urllib.parse import urlsplit
-        entered_path = urlsplit(profile.base_url or "").path.rstrip("/").lower()
-        if entered_path.endswith("/chat/completions"):
-            default_surface = "chat"
-        elif entered_path.endswith("/responses"):
-            default_surface = "responses"
-        surface = _string_option(profile, "api", default_surface).lower()
-        if surface not in {"chat", "responses"}:
-            raise ConfigurationError(f"profile '{profile.id}' options.api must be 'chat' or 'responses'")
+        surface = openai_api_surface(profile)
         kwargs = _common_kwargs(profile, max_retries, openai_stream=True)
         kwargs.update({"model": model_name, "api_key": api_key, "base_url": endpoint})
         if reasoning_effort and reasoning_effort != "none":

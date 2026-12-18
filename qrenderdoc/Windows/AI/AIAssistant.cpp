@@ -10034,6 +10034,15 @@ QWidget *AIAssistant::CreateSettingsPage(QWidget *parent)
         outputTokenValidator->setLocale(numberLocale);
         maxOutputTokens->setValidator(outputTokenValidator);
         apiForm->addRow(tr("Maximum output tokens"), maxOutputTokens);
+        QComboBox *imageInput = new QComboBox(apiPage);
+        imageInput->setObjectName(QStringLiteral("AIImageInput"));
+        imageInput->addItem(tr("Automatic"), QString());
+        imageInput->addItem(tr("On"), QStringLiteral("true"));
+        imageInput->addItem(tr("Off"), QStringLiteral("false"));
+        imageInput->setToolTip(
+            tr("Automatic uses the selected model and API to decide whether to send attached "
+               "images and tool screenshots. Turn this on only if the model supports images."));
+        apiForm->addRow(tr("Image input"), imageInput);
         apiForm->addRow(QString(), apiHint);
         modePages->addWidget(apiPage);
 
@@ -10383,6 +10392,7 @@ QWidget *AIAssistant::CreateSettingsPage(QWidget *parent)
             customModel->clear();
             apiKey->clear();
             maxOutputTokens->clear();
+            imageInput->setCurrentIndex(0);
             hasStoredCredential = false;
             credentialStoreSupported = true;
             rememberKeyTouched = false;
@@ -10395,6 +10405,9 @@ QWidget *AIAssistant::CreateSettingsPage(QWidget *parent)
           }
           lastPresetId = currentPresetId;
           const QJsonObject preset = presetObject(currentPresetId);
+          const bool showImageInput = AIConfiguration::supportsImageInputOption(preset);
+          imageInput->setVisible(showImageInput);
+          apiForm->labelForField(imageInput)->setVisible(showImageInput);
           if(mode->currentData().toString() == lit("model"))
           {
             connectSubscription->setEnabled(false);
@@ -11587,6 +11600,9 @@ QWidget *AIAssistant::CreateSettingsPage(QWidget *parent)
           const int outputTokens = options.value(QStringLiteral("max_output_tokens")).toInt();
           if(outputTokens > 0 && !maxOutputTokens->isHidden())
             maxOutputTokens->setText(QString::number(outputTokens));
+          const QJsonValue savedImageInput = options.value(QStringLiteral("image_input"));
+          if(savedImageInput.isBool() && !imageInput->isHidden())
+            imageInput->setCurrentIndex(savedImageInput.toBool() ? 1 : 2);
           updateDefaultModels();
         }
         else
@@ -11703,6 +11719,9 @@ QWidget *AIAssistant::CreateSettingsPage(QWidget *parent)
             if(!keyEnvironment.isEmpty())
               arguments << lit("--api-key-env") << keyEnvironment;
             arguments << lit("--capability") << lit("tools");
+            if(AIConfiguration::supportsImageInputOption(preset))
+              arguments << QStringLiteral("--option")
+                        << (QStringLiteral("image_input=") + imageInput->currentData().toString());
             const bool hadSupportedOutputTokens =
                 editing &&
                 AIConfiguration::supportsMaximumOutputTokens(

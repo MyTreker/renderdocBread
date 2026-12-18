@@ -18,6 +18,7 @@ struct Reply
 };
 
 QJsonArray providerPresets();
+bool supportsImageInputOption(const QJsonObject &preset);
 bool supportsMaximumOutputTokens(const QJsonObject &preset, const QString &baseUrl);
 bool handles(const QStringList &arguments);
 Reply execute(const QStringList &arguments, const QByteArray &input);

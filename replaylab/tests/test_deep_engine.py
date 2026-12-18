@@ -902,12 +902,23 @@ class DeepEngineTests(unittest.IsolatedAsyncioTestCase):
             id="custom", preset="custom-openai", model="model",
             base_url="https://api.example.test/v1",
         )
+        class OfflineTools(deep_engine.BreadMCPTools):
+            async def __aenter__(self):
+                return {}
+
+        tools = OfflineTools(request, self.config, self.events_root)
+        self.assertFalse(tools._image_input)
+        engine._tool_session_factory = lambda *_: tools
         result = await engine.run(request)
         self.assertEqual(result.terminal_status, "completed")
         self.assertEqual(result.text, "done")
         self.assertEqual([item["model"] for item in fake.created], ["chat", "responses"])
         self.assertIsNot(fake.created[0]["checkpointer"], fake.created[1]["checkpointer"])
         self.assertEqual(request.profile.options, {})
+        self.assertEqual(tools._protocol, "openai-responses")
+        self.assertTrue(tools._image_input)
+        self.assertFalse(tools._chat_image_companion)
+        engine._tool_session_factory = OfflineTools
 
         # An explicit Chat choice belongs to the user, not the compatibility retry.
         explicit = self._request("hi", task_id="t-chat-explicit")

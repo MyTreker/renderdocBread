@@ -446,19 +446,19 @@
 <context>
     <name>AIAssistant</name>
     <message>
-        <location filename="../Windows/AI/AIAssistant.cpp" line="+12068"/>
+        <location filename="../Windows/AI/AIAssistant.cpp" line="+12095"/>
         <source>Loading Skills...</source>
         <translation>正在加载技能……</translation>
     </message>
     <message>
-        <location line="-7670"/>
-        <location line="+7724"/>
+        <location line="-7693"/>
+        <location line="+7747"/>
         <source>Skills</source>
         <translation>技能</translation>
     </message>
     <message>
-        <location line="-7719"/>
-        <location line="+7748"/>
+        <location line="-7742"/>
+        <location line="+7771"/>
         <source>MCP servers</source>
         <translation>MCP 服务器</translation>
     </message>
@@ -517,7 +517,7 @@
         <translation>参数（每行一个）</translation>
     </message>
     <message>
-        <location line="-8842"/>
+        <location line="-8865"/>
         <source>Type @ to load a Skill or MCP server for this message (@skill:&lt;id&gt;, @mcp:&lt;id&gt;).</source>
         <translation>输入 @ 可为本条消息加载技能或 MCP 服务器（@skill:&lt;id&gt;、@mcp:&lt;id&gt;）。</translation>
     </message>
@@ -568,24 +568,24 @@
     </message>
     <message>
         <location line="+32"/>
-        <location line="+8064"/>
+        <location line="+8068"/>
         <source>Status</source>
         <translation>状态</translation>
     </message>
     <message>
-        <location line="-8063"/>
-        <location line="+8063"/>
+        <location line="-8067"/>
+        <location line="+8067"/>
         <source>Check</source>
         <translation>检查</translation>
     </message>
     <message>
-        <location line="-8062"/>
-        <location line="+8062"/>
+        <location line="-8066"/>
+        <location line="+8066"/>
         <source>Detail</source>
         <translation>详细信息</translation>
     </message>
     <message>
-        <location line="-8053"/>
+        <location line="-8057"/>
         <source>Selected detail (plain text; select or copy as needed):</source>
         <translation>所选详细信息（纯文本；可按需选择或复制）：</translation>
     </message>
@@ -631,12 +631,12 @@
     </message>
     <message>
         <location line="+1"/>
-        <location line="+8025"/>
+        <location line="+8029"/>
         <source>The diagnostic command did not complete successfully.</source>
         <translation>诊断命令未成功完成。</translation>
     </message>
     <message>
-        <location line="-8021"/>
+        <location line="-8025"/>
         <source>Connection check</source>
         <translation>连接检查</translation>
     </message>
@@ -647,35 +647,35 @@
     </message>
     <message>
         <location line="+4"/>
-        <location line="+8021"/>
+        <location line="+8025"/>
         <source>One or more checks failed. Review the details.</source>
         <translation>一项或多项检查失败。请查看详细信息。</translation>
     </message>
     <message>
-        <location line="-8018"/>
-        <location line="+8020"/>
+        <location line="-8022"/>
+        <location line="+8024"/>
         <source>Checks completed with warnings or skipped items.</source>
         <translation>检查已完成，但存在警告或跳过的项目。</translation>
     </message>
     <message>
-        <location line="-8017"/>
-        <location line="+8018"/>
+        <location line="-8021"/>
+        <location line="+8022"/>
         <source>All reported checks passed.</source>
         <translation>报告的所有检查均已通过。</translation>
     </message>
     <message>
-        <location line="-8016"/>
+        <location line="-8020"/>
         <source>Diagnostic information was returned.</source>
         <translation>已返回诊断信息。</translation>
     </message>
     <message>
         <location line="+15"/>
-        <location line="+7946"/>
+        <location line="+7950"/>
         <source>Copy All Details</source>
         <translation>复制全部详细信息</translation>
     </message>
     <message>
-        <location line="-6113"/>
+        <location line="-6117"/>
         <source>OpenAI API</source>
         <comment>provider.openai.title</comment>
         <translation>OpenAI API</translation>
@@ -1003,25 +1003,25 @@
         <location line="+1"/>
         <location line="+1981"/>
         <location line="+235"/>
-        <location line="+8341"/>
+        <location line="+8364"/>
         <location line="+725"/>
         <location line="+41"/>
         <source>New conversation</source>
         <translation>新建对话</translation>
     </message>
     <message>
-        <location line="-11317"/>
+        <location line="-11340"/>
         <source>Starting...</source>
         <translation>正在启动…</translation>
     </message>
     <message>
         <location line="+123"/>
-        <location line="+2827"/>
+        <location line="+2831"/>
         <source>Continue</source>
         <translation>继续</translation>
     </message>
     <message>
-        <location line="-2767"/>
+        <location line="-2771"/>
         <source>Ask Bread AI... (Enter sends; Shift+Enter inserts a new line)</source>
         <translation>询问 Bread AI…（Enter 发送；Shift+Enter 插入新行）</translation>
     </message>
@@ -1037,12 +1037,12 @@
     </message>
     <message>
         <location line="+38"/>
-        <location line="+3097"/>
+        <location line="+3101"/>
         <source>Stop the active chat request.</source>
         <translation>停止当前聊天请求。</translation>
     </message>
     <message>
-        <location line="-3096"/>
+        <location line="-3100"/>
         <source>Stop</source>
         <translation>停止</translation>
     </message>
@@ -1089,7 +1089,7 @@
         <translation>无法保存清理请求，因此未删除此对话。</translation>
     </message>
     <message>
-        <location line="+616"/>
+        <location line="+620"/>
         <location line="+2"/>
         <source>Other</source>
         <translation>其他</translation>
@@ -1129,12 +1129,12 @@
     </message>
     <message>
         <location line="+311"/>
-        <location line="+8873"/>
+        <location line="+8892"/>
         <source>Running</source>
         <translation>正在运行</translation>
     </message>
     <message>
-        <location line="-8859"/>
+        <location line="-8878"/>
         <source>%1 capture action(s) running</source>
         <translation>正在运行 %1 个捕获操作</translation>
     </message>
@@ -1200,16 +1200,16 @@
         <translation>未加载捕获 | 可使用常规聊天</translation>
     </message>
     <message>
-        <location line="-4031"/>
+        <location line="-4035"/>
         <location line="+459"/>
-        <location line="+3580"/>
-        <location line="+6067"/>
+        <location line="+3584"/>
+        <location line="+6086"/>
         <location line="+328"/>
         <source>This action requires an open capture.</source>
         <translation>此操作需要打开一个捕获。</translation>
     </message>
     <message>
-        <location line="-11740"/>
+        <location line="-11763"/>
         <source>Tencent CodeBuddy / Hunyuan Subscription (ACP)</source>
         <comment>provider.codebuddy-acp.title</comment>
         <translation>腾讯 CodeBuddy / 混元订阅（ACP）</translation>
@@ -1339,7 +1339,7 @@
         <translation>剪贴板</translation>
     </message>
     <message>
-        <location line="+2887"/>
+        <location line="+2891"/>
         <source>No stage-scoped shader AI actions are available for this capture.</source>
         <translation>此捕获没有可用的面向特定着色器阶段的 AI 操作。</translation>
     </message>
@@ -1379,18 +1379,18 @@
     <message>
         <location line="+35"/>
         <location line="+153"/>
-        <location line="+2890"/>
+        <location line="+2909"/>
         <source>AI host was not found</source>
         <translation>找不到 AI 主机</translation>
     </message>
     <message>
-        <location line="-2817"/>
-        <location line="+2190"/>
+        <location line="-2836"/>
+        <location line="+2203"/>
         <source>Command timed out</source>
         <translation>命令超时</translation>
     </message>
     <message>
-        <location line="-2298"/>
+        <location line="-2311"/>
         <source>Command failed with exit code %1</source>
         <translation>命令失败，退出代码为 %1</translation>
     </message>
@@ -1466,21 +1466,21 @@
     </message>
     <message>
         <location line="+1"/>
-        <location line="+2297"/>
+        <location line="+2316"/>
         <location line="+39"/>
         <location line="+32"/>
         <source>Edit...</source>
         <translation>编辑…</translation>
     </message>
     <message>
-        <location line="-2367"/>
-        <location line="+2336"/>
+        <location line="-2386"/>
+        <location line="+2355"/>
         <location line="+32"/>
         <source>Remove</source>
         <translation>移除</translation>
     </message>
     <message>
-        <location line="-2367"/>
+        <location line="-2386"/>
         <source>Set as Default</source>
         <translation>设为默认值</translation>
     </message>
@@ -1490,18 +1490,18 @@
         <translation>检查连接</translation>
     </message>
     <message>
-        <location line="-5541"/>
+        <location line="-5545"/>
         <source>Conversation selection</source>
         <translation>对话中选中的内容</translation>
     </message>
     <message>
         <location line="+70"/>
-        <location line="+3159"/>
+        <location line="+3163"/>
         <source>Task progress</source>
         <translation>任务进度</translation>
     </message>
     <message>
-        <location line="-3157"/>
+        <location line="-3161"/>
         <source>Show the steps and status of the active AI task.</source>
         <translation>显示当前 AI 任务的步骤和状态。</translation>
     </message>
@@ -1696,7 +1696,7 @@ Size: %2 bytes</source>
         <translation>移除附件：%1</translation>
     </message>
     <message>
-        <location line="+1277"/>
+        <location line="+1281"/>
         <source>Step %1 of %2</source>
         <translation>第 %1/%2 步</translation>
     </message>
@@ -1721,7 +1721,7 @@ Size: %2 bytes</source>
         <translation>等待中</translation>
     </message>
     <message>
-        <location line="-4448"/>
+        <location line="-4452"/>
         <source>Could not persist Bread AI conversations:</source>
         <translation>无法保存 Bread AI 对话：</translation>
     </message>
@@ -2005,7 +2005,7 @@ Size: %2 bytes</source>
         <translation>当前所选模型的思考强度</translation>
     </message>
     <message>
-        <location line="+2999"/>
+        <location line="+3003"/>
         <source>step ended</source>
         <translation>本步骤已结束</translation>
     </message>
@@ -2095,16 +2095,18 @@ Size: %2 bytes</source>
     <message>
         <location line="-23"/>
         <location line="+1"/>
+        <location line="+497"/>
         <source>Off</source>
         <translation>关闭</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-496"/>
+        <location line="+494"/>
         <source>Automatic</source>
         <translation>自动</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-493"/>
         <source>Adaptive</source>
         <translation>自适应</translation>
     </message>
@@ -2257,18 +2259,18 @@ Size: %2 bytes</source>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+271"/>
+        <location line="+280"/>
         <source>Checking for a saved credential...</source>
         <translation>正在检查已保存的凭据…</translation>
     </message>
     <message>
-        <location line="-270"/>
-        <location line="+265"/>
+        <location line="-279"/>
+        <location line="+274"/>
         <source>No saved credential yet. Enter a key to save it securely.</source>
         <translation>尚无已保存的凭据。输入密钥以安全保存。</translation>
     </message>
     <message>
-        <location line="-264"/>
+        <location line="-273"/>
         <source>Forget Saved Key</source>
         <translation>删除已保存的密钥</translation>
     </message>
@@ -2289,12 +2291,12 @@ Size: %2 bytes</source>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+71"/>
+        <location line="+80"/>
         <source>Provider</source>
         <translation>提供商</translation>
     </message>
     <message>
-        <location line="-70"/>
+        <location line="-79"/>
         <source>API address</source>
         <translation>API 地址</translation>
     </message>
@@ -2324,7 +2326,7 @@ Size: %2 bytes</source>
         <translation>Vertex 位置</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+32"/>
         <source>Custom ACP only: one non-secret executable or argument per line</source>
         <translation>仅限自定义 ACP：每行填写一个非机密的可执行文件或参数</translation>
     </message>
@@ -2356,12 +2358,12 @@ Size: %2 bytes</source>
     </message>
     <message>
         <location line="-49"/>
-        <location line="+399"/>
+        <location line="+403"/>
         <source>I trust this custom ACP command to run as a local process</source>
         <translation>我信任此自定义 ACP 命令作为本地进程运行</translation>
     </message>
     <message>
-        <location line="-395"/>
+        <location line="-399"/>
         <source>Agent command</source>
         <translation>Agent 命令</translation>
     </message>
@@ -2382,32 +2384,32 @@ Size: %2 bytes</source>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+303"/>
+        <location line="+307"/>
         <source>Fetch the provider&apos;s model list, then enable only the models you want to switch between. You can also add an exact model or deployment name manually.</source>
         <translation>获取提供商的模型列表，然后仅启用希望在其间切换的模型。也可以手动添加精确的模型名称或部署名称。</translation>
     </message>
     <message>
-        <location line="-294"/>
-        <location line="+516"/>
+        <location line="-298"/>
+        <location line="+520"/>
         <location line="+147"/>
         <source>Fetch Models</source>
         <translation>获取模型</translation>
     </message>
     <message>
-        <location line="-661"/>
-        <location line="+294"/>
+        <location line="-665"/>
+        <location line="+298"/>
         <location line="+133"/>
         <source>Exact model or deployment name</source>
         <translation>精确的模型名称或部署名称</translation>
     </message>
     <message>
-        <location line="-426"/>
+        <location line="-430"/>
         <source>Add</source>
         <translation>添加</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+547"/>
+        <location line="+551"/>
         <location line="+14"/>
         <location line="+19"/>
         <location line="+15"/>
@@ -2416,7 +2418,7 @@ Size: %2 bytes</source>
         <translation>测试模型</translation>
     </message>
     <message>
-        <location line="-597"/>
+        <location line="-601"/>
         <source>Send one short prompt to the selected model to confirm the whole link works. This uses a small amount of your subscription quota.</source>
         <translation>向所选模型发送一条简短提示，确认整条链路可用。这会消耗少量订阅额度。</translation>
     </message>
@@ -2472,13 +2474,13 @@ Size: %2 bytes</source>
         <translation>Windows 凭据管理器拒绝了该请求。</translation>
     </message>
     <message>
-        <location line="+40"/>
+        <location line="+41"/>
         <source>Save this connection before storing a provider credential.</source>
         <translation>请先保存此连接，再存储提供商凭据。</translation>
     </message>
     <message>
-        <location line="-260"/>
-        <location line="+278"/>
+        <location line="-261"/>
+        <location line="+282"/>
         <location line="+877"/>
         <source>Save</source>
         <translation>保存</translation>
@@ -2562,12 +2564,12 @@ Size: %2 bytes</source>
     </message>
     <message>
         <location line="+11"/>
-        <location line="+2082"/>
+        <location line="+2088"/>
         <source>Testing...</source>
         <translation>正在测试…</translation>
     </message>
     <message>
-        <location line="-2059"/>
+        <location line="-2065"/>
         <source>%1 responded successfully to a short test prompt. The link works.</source>
         <translation>%1 已成功响应一条测试提示，链路可用。</translation>
     </message>
@@ -2652,12 +2654,12 @@ Account: %1</source>
         <location line="-830"/>
         <location line="+822"/>
         <location line="+10"/>
-        <location line="+821"/>
+        <location line="+827"/>
         <source>Test Connection</source>
         <translation>测试连接</translation>
     </message>
     <message>
-        <location line="-1200"/>
+        <location line="-1206"/>
         <source>Authentication status unavailable</source>
         <translation>身份验证状态不可用</translation>
     </message>
@@ -2795,7 +2797,7 @@ Device code: %1</source>
         <translation>要更改默认连接，请在另一个连接上选择“设为默认值”。</translation>
     </message>
     <message>
-        <location line="+63"/>
+        <location line="+66"/>
         <source>AI Connection</source>
         <translation>AI 连接</translation>
     </message>
@@ -2845,7 +2847,7 @@ Device code: %1</source>
         <translation>请输入新选择的提供商的密钥。绝不会跨提供商重复使用凭据。</translation>
     </message>
     <message>
-        <location line="+81"/>
+        <location line="+84"/>
         <source>Custom ACP</source>
         <translation>自定义 ACP</translation>
     </message>
@@ -2896,7 +2898,7 @@ Device code: %1</source>
         <translation>默认连接</translation>
     </message>
     <message>
-        <location line="-2760"/>
+        <location line="-2779"/>
         <source>AI Connection Check</source>
         <translation>AI 连接检查</translation>
     </message>
@@ -2907,7 +2909,7 @@ Device code: %1</source>
         <translation>命令输出超出安全限制</translation>
     </message>
     <message>
-        <location line="+4657"/>
+        <location line="+4676"/>
         <location line="+766"/>
         <source>Add or select an AI connection first.</source>
         <translation>请先添加或选择 AI 连接。</translation>
@@ -3006,7 +3008,7 @@ Device code: %1</source>
         <translation>捕获桥接尚未就绪。</translation>
     </message>
     <message>
-        <location line="-12142"/>
+        <location line="-12165"/>
         <source>This wizard opens `qwen` for /auth, then tests `qwen --acp`. Choose an authentication method offered by your CLI version. ACP model choices are used when exposed; otherwise use the configured default or enter an exact model.</source>
         <comment>provider.qwen-acp.note</comment>
         <translation>向导会打开 `qwen` 进行 /auth 设置，然后测试 `qwen --acp`。请选择当前 CLI 版本提供的认证方式。若 ACP 提供模型选项，可从中选择；否则请使用已配置的默认模型，或输入准确的模型标识。</translation>
@@ -3019,13 +3021,13 @@ Device code: %1</source>
     </message>
     <message>
         <location line="+12"/>
-        <location line="+7156"/>
+        <location line="+7173"/>
         <source>Complete DeepSeek sign-in or save an API key in the browser. Bread AI will test the connection automatically.</source>
         <comment>provider.deepseek-harness-acp.subscription_instruction</comment>
         <translation>在浏览器中完成 DeepSeek 登录或保存 API 密钥。Bread AI 会自动测试连接。</translation>
     </message>
     <message>
-        <location line="-7151"/>
+        <location line="-7168"/>
         <source>Type /auth in the Qwen terminal and select the sign-in or API provider for this connection. Exit after /doctor reports a usable configuration.</source>
         <comment>provider.qwen-acp.subscription_instruction</comment>
         <translation>在 Qwen 终端输入 /auth，为此连接选择登录方式或 API 提供商。/doctor 确认配置可用后退出终端。</translation>
@@ -3210,7 +3212,7 @@ Device code: %1</source>
         <translation>无法编码渲染目标标记。</translation>
     </message>
     <message>
-        <location line="+3495"/>
+        <location line="+3499"/>
         <source>Use @renderdoc-shader-workbench to reorganize the selected Shader. Follow the skill workflow and update its Shader Workspace source and explanation, including any existing organization.</source>
         <translation>使用 @renderdoc-shader-workbench 重新整理所选着色器。遵循技能流程，更新着色器工作区中的源码和说明，包括已有的整理结果。</translation>
     </message>
@@ -3226,12 +3228,27 @@ Device code: %1</source>
     </message>
     <message>
         <location line="+8"/>
-        <location line="+1592"/>
+        <location line="+1608"/>
         <source>Maximum output tokens</source>
         <translation>最大输出 Token</translation>
     </message>
     <message>
-        <location line="-1559"/>
+        <location line="-1604"/>
+        <source>On</source>
+        <translation>开启</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Automatic uses the selected model and API to decide whether to send attached images and tool screenshots. Turn this on only if the model supports images.</source>
+        <translation>选择“自动”时，根据所选模型和 API 判断是否发送图片附件和工具截图。仅在模型支持图片时手动开启。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Image input</source>
+        <translation>图片输入</translation>
+    </message>
+    <message>
+        <location line="+33"/>
         <source>Sign In with Another Account</source>
         <translation>使用其他账号登录</translation>
     </message>
@@ -3241,7 +3258,7 @@ Device code: %1</source>
         <translation>复制登录链接</translation>
     </message>
     <message>
-        <location line="+414"/>
+        <location line="+418"/>
         <source>This confirmation applies only to the exact non-editable command from the built-in provider catalog. The launched Agent remains limited by the per-turn tools and workflow checks. You may uncheck it to prevent the CLI from running.</source>
         <translation>此确认仅适用于 内置提供商目录中内容完全一致且不可编辑的命令。启动后的 Agent 仍受每轮工具范围和工作流检查的限制。可以取消勾选，以阻止 CLI 运行。</translation>
     </message>
@@ -3271,7 +3288,7 @@ Device code: %1</source>
         <translation>连接测试成功</translation>
     </message>
     <message>
-        <location line="+304"/>
+        <location line="+307"/>
         <source>Enter a whole number from 1 to %1, or leave the field blank.</source>
         <translation>请输入 1 到 %1 之间的整数，或将该字段留空。</translation>
     </message>
@@ -3281,7 +3298,7 @@ Device code: %1</source>
         <translation>内置官方 CLI 已在“进程信任”中被禁用。请勾选该处可见的复选框，以允许执行内容完全一致且不可编辑的目录命令；否则请取消。</translation>
     </message>
     <message>
-        <location line="+303"/>
+        <location line="+306"/>
         <source>Remove &apos;%1&apos;? Bread AI will forget its saved API credential, session-only credential, and connection-scoped vendor state. A vendor account sign-in stored by the provider or operating system may remain.</source>
         <translation>移除“%1”？Bread AI 将清除其保存的 API 凭据、仅会话凭据以及连接范围内的提供商状态。由提供商或操作系统存储的提供商账号登录状态可能仍会保留。</translation>
     </message>
@@ -3710,12 +3727,12 @@ Additional direction from the user (re-plan and continue from the preserved cont
         <translation>[后续推理内容见智能体监视器]</translation>
     </message>
     <message>
-        <location line="-8805"/>
+        <location line="-8824"/>
         <source>The artifact no longer exists: %1</source>
         <translation>产物已不存在：%1</translation>
     </message>
     <message>
-        <location line="+8828"/>
+        <location line="+8847"/>
         <location line="+19"/>
         <source>Tool: %1</source>
         <translation>工具：%1</translation>
@@ -4369,7 +4386,7 @@ Additional direction from the user (re-plan and continue from the preserved cont
         <translation>读取脚本随 Bread AI 一起提供；你选择的解释器只需要安装 UnityPy 包（pip install UnityPy）。</translation>
     </message>
     <message>
-        <location line="-12222"/>
+        <location line="-12245"/>
         <location line="+110"/>
         <source>Claude sign-in</source>
         <translation>Claude 登录状态</translation>
@@ -4456,7 +4473,7 @@ Additional direction from the user (re-plan and continue from the preserved cont
         <translation>编辑标记</translation>
     </message>
     <message>
-        <location line="+1716"/>
+        <location line="+1720"/>
         <source>This CBuffer link no longer matches the source capture or reflected parameter.</source>
         <translation>此 CBuffer 链接已不再匹配来源捕获或反射参数。</translation>
     </message>
@@ -4466,7 +4483,7 @@ Additional direction from the user (re-plan and continue from the preserved cont
         <translation>保存的着色器源码已更改。请刷新此代码片段后再跳转。</translation>
     </message>
     <message>
-        <location line="-4155"/>
+        <location line="-4159"/>
         <source>The provider&apos;s account lookup timed out. Retrying in %1 seconds (%2 of %3).</source>
         <comment>task.provider.retry-session</comment>
         <translation>提供方账号查询超时，将在 %1 秒后重试（第 %2/%3 次）。</translation>
@@ -4478,12 +4495,12 @@ Additional direction from the user (re-plan and continue from the preserved cont
         <translation>提供方连接已恢复，继续处理请求。</translation>
     </message>
     <message>
-        <location line="+4227"/>
+        <location line="+4231"/>
         <source>This texture is not bound to an input or output at the linked event.</source>
         <translation>链接对应的事件未将此纹理绑定为输入或输出。</translation>
     </message>
     <message>
-        <location line="-3390"/>
+        <location line="-3394"/>
         <source>Conversation AI boost</source>
         <translation>对话破甲</translation>
     </message>
@@ -4493,7 +4510,7 @@ Additional direction from the user (re-plan and continue from the preserved cont
         <translation>仅对本对话生效的 AI 破甲。关闭时保持默认行为。</translation>
     </message>
     <message>
-        <location line="+4065"/>
+        <location line="+4069"/>
         <source>AI boost is ON for this conversation. Click to turn it off.</source>
         <translation>本对话已开启 AI 破甲。点击关闭。</translation>
     </message>
@@ -4511,7 +4528,7 @@ Additional direction from the user (re-plan and continue from the preserved cont
         <translation>AI 连接设置无效：%1。</translation>
     </message>
     <message>
-        <location line="+320"/>
+        <location line="+321"/>
         <source>The AI configuration file could not be read. Your existing file has been preserved.</source>
         <translation>无法读取 AI 配置文件。现有文件已保留。</translation>
     </message>
@@ -4536,12 +4553,12 @@ Additional direction from the user (re-plan and continue from the preserved cont
         <translation>提供商的本地状态正在使用中或无法移除。请关闭其正在运行的任务后重试。</translation>
     </message>
     <message>
-        <location line="+74"/>
+        <location line="+81"/>
         <source>The AI configuration file is being updated or cannot be written. Retry saving the connection.</source>
         <translation>AI 配置文件正在更新或无法写入。请重试保存连接。</translation>
     </message>
     <message>
-        <location line="+256"/>
+        <location line="+277"/>
         <source>The AI configuration could not be saved. Your existing file has been preserved.</source>
         <translation>无法保存 AI 配置。现有文件已保留。</translation>
     </message>
@@ -18184,7 +18201,7 @@ Close the capture or save to another location.</source>
     </message>
     <message>
         <location/>
-        <location filename="../Windows/MainWindow.cpp" line="+710"/>
+        <location filename="../Windows/MainWindow.cpp" line="+721"/>
         <source>Open Capture with Options</source>
         <translation>使用选项打开捕获</translation>
     </message>
@@ -18194,13 +18211,13 @@ Close the capture or save to another location.</source>
         <translation>Ctrl+Shift+O</translation>
     </message>
     <message>
-        <location filename="../Windows/MainWindow.cpp" line="-536"/>
+        <location filename="../Windows/MainWindow.cpp" line="-547"/>
         <source>Restore Factory Layout</source>
         <translation>恢复出厂布局</translation>
     </message>
     <message>
         <location line="+46"/>
-        <location line="+3001"/>
+        <location line="+3012"/>
         <location line="+119"/>
         <location line="+13"/>
         <location line="+112"/>
@@ -18209,8 +18226,8 @@ Close the capture or save to another location.</source>
         <translation>重放上下文：%1</translation>
     </message>
     <message>
-        <location line="-3407"/>
-        <location line="+3001"/>
+        <location line="-3418"/>
+        <location line="+3012"/>
         <location line="+60"/>
         <location line="+59"/>
         <location line="+125"/>
@@ -18219,7 +18236,7 @@ Close the capture or save to another location.</source>
         <translation>本地</translation>
     </message>
     <message>
-        <location line="-3288"/>
+        <location line="-3299"/>
         <source>vkconfig detected - possible incompatibility</source>
         <translation>检测到 vkconfig——可能不兼容</translation>
     </message>
@@ -18249,13 +18266,13 @@ If this program is not active check the path below for any leftover files:
     </message>
     <message>
         <location line="+105"/>
-        <location line="+3044"/>
+        <location line="+3055"/>
         <location line="+43"/>
         <source>Resolve Symbols</source>
         <translation>解析符号</translation>
     </message>
     <message>
-        <location line="-3073"/>
+        <location line="-3084"/>
         <source>Start Self-hosted Capture</source>
         <translation>开始自托管捕获</translation>
     </message>
@@ -18265,7 +18282,7 @@ If this program is not active check the path below for any leftover files:
         <translation>结束自托管捕获</translation>
     </message>
     <message>
-        <location line="+150"/>
+        <location line="+161"/>
         <location line="+58"/>
         <source>Select file to open</source>
         <translation>选择要打开的文件</translation>
@@ -18351,12 +18368,12 @@ Close &lt;b&gt;all&lt;/b&gt; instances of Android Studio or other Android progra
         <translation>正在注入 %1，请稍候...</translation>
     </message>
     <message>
-        <location line="-619"/>
+        <location line="-630"/>
         <source>Reload changed extensions</source>
         <translation>重新加载已更改的扩展</translation>
     </message>
     <message>
-        <location line="+664"/>
+        <location line="+675"/>
         <source>Error opening capture</source>
         <translation>打开捕获时出错</translation>
     </message>
@@ -24571,7 +24588,7 @@ The project folder and every local file will remain on disk.</source>
     </message>
     <message>
         <location line="+3"/>
-        <location filename="../Windows/MainWindow.cpp" line="-4657"/>
+        <location filename="../Windows/MainWindow.cpp" line="-4668"/>
         <source>Frame Rendering Flow</source>
         <translation>帧渲染流程图</translation>
     </message>

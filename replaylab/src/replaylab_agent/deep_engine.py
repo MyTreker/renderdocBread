@@ -30,6 +30,7 @@ from contextlib import AsyncExitStack
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Mapping, Sequence
+from urllib.parse import urlsplit
 
 from .conversation import (
     PROVIDER_NATIVE_DOCUMENT_MEDIA_TYPES,
@@ -48,6 +49,7 @@ from .output_continuation import OutputContinuationLoop, continuation_prompt, ta
 from .context_management import (TRUNCATED_TOOLS_KEY, TaskInputArchive, configure_model_context,
                                  context_middleware, input_budget, output_limit_reason)
 from .connectors.openai_compatibility import PROVIDER_RETRY_ATTEMPT
+from .connectors.langchain_models import openai_api_surface
 from .agent_prompts import (
     LIVE_CAPTURE_GUIDANCE,
     deep_child_system_prompt,
@@ -216,12 +218,7 @@ def _effective_protocol(profile: Any) -> str:
 
     protocol = str(getattr(getattr(profile, "provider", None), "protocol", "") or "")
     if protocol in {"openai-chat", "openai-responses"}:
-        options = getattr(profile, "options", None) or {}
-        surface = str(options.get("api", "") or "").strip().lower()
-        if surface == "chat":
-            return "openai-chat"
-        if surface == "responses":
-            return "openai-responses"
+        return "openai-" + openai_api_surface(profile)
     return protocol
 
 
@@ -244,7 +241,12 @@ def _chat_tools_need_responses(error: BaseException) -> bool:
     return False
 
 
-def _wants_native_input(profile: Any, option: str, protocol: str) -> bool:
+# The official API also serves Flash under these two previous model IDs.
+# https://api-docs.deepseek.com/quick_start/pricing/
+_DEEPSEEK_VISION_MODELS = {"deepseek-flash", "deepseek-v4-flash", "deepseek-v4-flash-vision-exp"}
+
+
+def _wants_native_input(profile: Any, option: str, protocol: str, model: str = "") -> bool:
     """Explicit option wins; otherwise on when the connection carries that kind."""
 
     from .tool_media import protocol_media
@@ -252,13 +254,25 @@ def _wants_native_input(profile: Any, option: str, protocol: str) -> bool:
     value = (getattr(profile, "options", None) or {}).get(option)
     if value is True or value is False:
         return bool(value)
+    if option == "image_input" and protocol in {"openai-chat", "openai-responses"}:
+        endpoint = urlsplit(profile.endpoint)
+        # A compatible gateway can reuse the preset or model ID without
+        # supporting vision. Only infer support on the official service.
+        if (endpoint.scheme == "https" and endpoint.hostname == "api.deepseek.com"
+                and endpoint.port in {None, 443}):
+            return profile.resolve_model(model) in _DEEPSEEK_VISION_MODELS
     kind = "image" if option == "image_input" else "document"
     return bool(protocol_media(protocol).get(kind))
+
+
+def _request_images(request: RunRequest, protocol: str) -> bool:
+    return _wants_native_input(request.profile, "image_input", protocol, getattr(request, "model", ""))
 
 
 def _mcp_result_payload(result: Any, protocol: str, tool_name: str = "", *,
                         store: OwnedOutputStore | None = None,
                         authority: str = "first-party-host",
+                        image_input: bool = True,
                         chat_image_companion: bool = False) -> Any:
     """The tool result as the model should receive it on this connection.
 
@@ -278,7 +292,8 @@ def _mcp_result_payload(result: Any, protocol: str, tool_name: str = "", *,
     media = collect_media(result)
     if not media:
         return text
-    return build_tool_result(text, media, protocol, chat_image_companion=chat_image_companion)
+    return build_tool_result(text, media, protocol, image_input=image_input,
+                             chat_image_companion=chat_image_companion)
 
 
 class BreadMCPTools:
@@ -301,13 +316,17 @@ class BreadMCPTools:
         # that could not be started. Both are reported in the capability directory.
         self.user_mcp_tools: set[str] = set()
         self.failed_mcp_servers: dict[str, str] = {}
-        # How this provider carries an image back from a tool, if it can at all.
-        self._protocol = _effective_protocol(request.profile)
-        self._chat_image_companion = (self._protocol in {"openai-chat", "azure-openai"}
-                                     and _wants_native_input(request.profile, "image_input", self._protocol))
+        self.configure_media(request)
         self._output_store = OwnedOutputStore()
         self._upstream_output_paths: set[str] = set()
         self._review_store = TaskReportStore(request.task_id, event_root)
+
+    def configure_media(self, request: RunRequest) -> None:
+        """Use the active model API even when a compatibility retry changes it."""
+
+        self._protocol = _effective_protocol(request.profile)
+        self._image_input = _request_images(request, self._protocol)
+        self._chat_image_companion = self._image_input and self._protocol in {"openai-chat", "azure-openai"}
 
     @property
     def workspace_root(self) -> Path | None:
@@ -411,6 +430,7 @@ class BreadMCPTools:
                                 self._protocol,
                                 tool_name,
                                 store=self._output_store,
+                                image_input=self._image_input,
                                 chat_image_companion=self._chat_image_companion,
                             )
                             if isinstance(payload, str):
@@ -472,6 +492,7 @@ class BreadMCPTools:
                         return _mcp_result_payload(
                             await pool.call(bound_name, arguments), self._protocol, bound_name,
                             store=self._output_store, authority="user-configured-mcp-server",
+                            image_input=self._image_input,
                             chat_image_companion=self._chat_image_companion,
                         )
                     except asyncio.CancelledError:
@@ -1248,8 +1269,7 @@ class _DeepRun:
 
     def _tool_image_middleware(self) -> list[Any]:
         protocol = _effective_protocol(self.request.profile)
-        if protocol not in {"openai-chat", "azure-openai"} or not _wants_native_input(
-                self.request.profile, "image_input", protocol):
+        if protocol not in {"openai-chat", "azure-openai"} or not _request_images(self.request, protocol):
             return []
         from .tool_image_middleware import chat_tool_image_middleware
         return [chat_tool_image_middleware()]
@@ -1363,6 +1383,7 @@ class _DeepRun:
                 f"(This request was started from the RenderDoc button '{self.request.intent.get('kind')}'; "
                 "its arguments identify the button target; explicit conversation targets take precedence over the UI snapshot.)"
             )
+        protocol = _effective_protocol(self.request.profile)
         provider_input = prepare_provider_conversation_input(
             self.request.prompt,
             provider_name=self.request.profile.provider.title,
@@ -1372,14 +1393,12 @@ class _DeepRun:
             # vision model as a filename and a hash.
             native_image_media_types=(
                 PROVIDER_NATIVE_IMAGE_MEDIA_TYPES
-                if _wants_native_input(self.request.profile, "image_input",
-                                       _effective_protocol(self.request.profile))
+                if _request_images(self.request, protocol)
                 else ()
             ),
             native_file_media_types=(
                 PROVIDER_NATIVE_DOCUMENT_MEDIA_TYPES
-                if _wants_native_input(self.request.profile, "document_input",
-                                       _effective_protocol(self.request.profile))
+                if _wants_native_input(self.request.profile, "document_input", protocol)
                 else ()
             ),
         )
@@ -1492,6 +1511,8 @@ class _DeepRun:
                 profile, options={**profile.options, "api": "responses"}
             )
             self.request = replace(self.request, profile=response_profile)
+            if isinstance(self._tool_session, BreadMCPTools):
+                self._tool_session.configure_media(self.request)
             # The rejected first request may already have checkpointed its
             # HumanMessage. This branch proved no work/output happened, so a
             # fresh graph avoids appending the original request twice.

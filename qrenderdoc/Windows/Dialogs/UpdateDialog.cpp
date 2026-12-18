@@ -36,6 +36,7 @@
 #include <QXmlStreamReader>
 #include "Code/BackgroundProcess.h"
 #include "Code/QRDUtils.h"
+#include "Code/UpdateProxy.h"
 #include "ui_UpdateDialog.h"
 
 #if defined(Q_OS_WIN)
@@ -193,12 +194,6 @@ namespace
 using ReleaseReply = std::function<void(QByteArray, QString)>;
 constexpr qint64 MaxUnlistedArchiveBytes = 2LL * 1024 * 1024 * 1024;
 
-bool HasProxyEnvironment()
-{
-  return !qgetenv("HTTPS_PROXY").isEmpty() || !qgetenv("https_proxy").isEmpty() ||
-         !qgetenv("ALL_PROXY").isEmpty() || !qgetenv("all_proxy").isEmpty();
-}
-
 bool IsTransientCurlError(int code)
 {
   // curl exit codes for DNS, connection, partial transfer, timeout, TLS handshake and I/O errors.
@@ -251,7 +246,7 @@ void FetchMetadata(QObject *owner, const QUrl &url, QStringList options, Release
       [process, complete, url, options, attempt = 0](int code, QProcess::ExitStatus status) mutable {
         const QByteArray data = process->readAllStandardOutput();
         const QString error = QString::fromLocal8Bit(process->readAllStandardError()).trimmed();
-        const bool proxy = HasProxyEnvironment();
+        const bool proxy = UpdateProxy::HasProxy(process->processEnvironment());
         const bool direct = proxy && attempt == 0;
         const bool retryPublic = status == QProcess::NormalExit && IsTransientCurlError(code) &&
                                  attempt < (proxy ? 2 : 1) &&
@@ -270,7 +265,8 @@ void FetchMetadata(QObject *owner, const QUrl &url, QStringList options, Release
         else
           complete(QByteArray(), error.isEmpty() ? process->errorString() : error);
       });
-  Request(process, url, options, false);
+  UpdateProxy::Resolve(process, url,
+                       [process, url, options]() { Request(process, url, options, false); });
 }
 
 QString FeedNotes(const QByteArray &data, const QUrl &releasePage)
@@ -565,7 +561,7 @@ void UpdateDialog::on_update_clicked()
   ui->update->setEnabled(false);
   m_DownloadAttempts = 0;
   m_DownloadTimer.start();
-  StartDownload();
+  UpdateProxy::Resolve(m_Download, m_Release.download, [this]() { StartDownload(); });
 }
 
 void UpdateDialog::StartDownload()
@@ -573,7 +569,8 @@ void UpdateDialog::StartDownload()
   if(!isVisible())
     return;
 
-  const bool direct = ++m_DownloadAttempts == 2 && HasProxyEnvironment();
+  const bool direct =
+      ++m_DownloadAttempts == 2 && UpdateProxy::HasProxy(m_Download->processEnvironment());
   m_ProgressTimer->start();
   const QString archive = m_Staging->filePath(QLatin1String("update.zip"));
   const qint64 offset = QFileInfo(archive).size();

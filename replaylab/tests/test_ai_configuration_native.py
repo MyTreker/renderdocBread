@@ -4,13 +4,13 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import uuid
 
 import pytest
 
+from native_qt import build_native_qt
 from replaylab_agent.catalog import PRESETS
 from replaylab_agent.conversation import SUPPORTED_CONVERSATION_SCHEMAS
 from replaylab_agent.profiles import Profile, ProfileStore
@@ -20,36 +20,12 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @pytest.fixture(scope="module")
 def native_executable(tmp_path_factory):
-    if sys.platform != "win32":
-        pytest.skip("Windows native configuration build")
-    directory = tmp_path_factory.mktemp("bread-native-settings")
-    vswhere = Path(os.environ["ProgramFiles(x86)"]) / "Microsoft Visual Studio/Installer/vswhere.exe"
-    installation = subprocess.check_output([str(vswhere), "-latest", "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", "-property", "installationPath"], text=True).strip()
-    if not installation:
-        pytest.skip("Visual Studio C++ toolchain is unavailable")
-    devcmd = Path(installation) / "Common7/Tools/VsDevCmd.bat"
-    script = directory / "compiler-env.cmd"
-    script.write_text(f'@echo off\ncall "{devcmd}" -no_logo -arch=x64 >nul\nif errorlevel 1 exit /b 1\nset\n', encoding="utf-8")
-    values = subprocess.check_output(["cmd", "/d", "/u", "/c", str(script)], encoding="utf-16-le")
-    environment = {key.upper(): value for key, value in os.environ.items()}
-    environment.update({key.upper(): value for key, value in (line.split("=", 1) for line in values.splitlines() if "=" in line and not line.startswith("="))})
-    environment["VSLANG"] = "1033"
-    qt = ROOT / "qrenderdoc/3rdparty/qt"
-    executable = directory / "native-settings.exe"
-    args = [shutil.which("cl.exe", path=environment["PATH"]), "/nologo", "/EHsc", "/std:c++14", "/MD", "/utf-8", "/Zi",
-            "/DQT_NO_CAST_FROM_ASCII", "/DQT_NO_CAST_TO_ASCII", "/DNOMINMAX",
-            "/I" + str(ROOT / "qrenderdoc"), "/I" + str(qt / "include"),
-            "/I" + str(qt / "include/QtCore"), "/I" + str(qt / "include/QtNetwork"),
-            str(ROOT / "qrenderdoc/Windows/AI/AIConfiguration.cpp"),
-            str(ROOT / "replaylab/tests/fixtures/ai_configuration_native.cpp"),
-            "/Fe:" + str(executable), "/link", "/LIBPATH:" + str(qt / "x64/lib"),
-            "Qt5Core.lib", "Qt5Network.lib", "advapi32.lib"]
-    if os.environ.get("BREAD_SETTINGS_ASAN") == "1":
-        args.insert(1, "/fsanitize=address")
-    compiled = subprocess.run(args, env=environment, cwd=directory, encoding="utf-8", errors="replace", capture_output=True)
-    assert compiled.returncode == 0, compiled.stdout + compiled.stderr
-    environment["PATH"] = str(qt / "x64/bin") + os.pathsep + environment["PATH"]
-    return executable, environment
+    return build_native_qt(
+        tmp_path_factory, "bread-native-settings",
+        "qrenderdoc/Windows/AI/AIConfiguration.cpp",
+        "replaylab/tests/fixtures/ai_configuration_native.cpp",
+        asan=os.environ.get("BREAD_SETTINGS_ASAN") == "1",
+    )
 
 
 @pytest.fixture
@@ -98,6 +74,41 @@ def test_offline_add_edit_and_default_are_readable_by_the_backend(native):
     assert store.active_profile == "second"
     assert store.profiles["test-local"].title == "改名"
     assert store.profiles["test-local"].models == ["model-b"]
+
+
+def test_image_input_round_trips_as_a_boolean_and_auto_restores_model_defaults(native):
+    models = ("--allowed-model", "deepseek-flash", "--default-model", "deepseek-flash")
+    efforts = {"deepseek-flash": ["high"]}
+    result = native("profile", "add", "flash", "--preset", "deepseek", *models, "--option", "image_input=", "--json")
+    assert result["exitCode"] == 0, result
+    store = ProfileStore(native.path).load()
+    assert store.profiles["flash"].options == {}
+    store.profiles["flash"].options["temperature"] = 0.5
+    store.save()
+    result = native(
+        "profile", "update", "flash", *models,
+        "--model-reasoning-efforts-json", json.dumps(efforts), "--json",
+    )
+    assert result["exitCode"] == 0, result
+    for value, expected in (("true", {"image_input": True}), ("false", {"image_input": False}), ("", {})):
+        result = native(
+            "profile", "update", "flash", *models, "--option", f"image_input={value}", "--json",
+        )
+        assert result["exitCode"] == 0, result
+        profile = ProfileStore(native.path).load().profiles["flash"]
+        assert profile.options == {"temperature": 0.5, **expected}
+        assert json.loads(result["output"])["options"] == profile.options
+        assert json.loads(result["output"])["modelReasoningEfforts"] == efforts
+
+
+@pytest.mark.parametrize(("preset", "option"), [
+    ("deepseek", "image_input=auto"), ("deepseek", "image_input"), ("codex", "image_input=true"),
+])
+def test_image_input_rejects_invalid_options_and_subscription_profiles(native, preset, option):
+    result = add(native, "invalid", preset, "model-a", "--option", option)
+    assert result["exitCode"] != 0, result
+    assert "image_input" in result["diagnostic"]
+    assert not native.path.exists()
 
 
 def test_maximum_output_tokens_can_be_set_and_cleared_without_losing_model_efforts(native):

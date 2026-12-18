@@ -134,7 +134,8 @@ QJsonObject reasoningEffortBinding(const QJsonObject &row)
     binding[key] = row.value(key);
   }
   QJsonObject options = row.value(QStringLiteral("options")).toObject();
-  // The output limit only affects generation, so it does not invalidate model effort discovery.
+  // Request content and output limits do not affect model effort discovery.
+  options.remove(QStringLiteral("image_input"));
   options.remove(QStringLiteral("max_output_tokens"));
   binding[QStringLiteral("options")] = options;
   const QJsonObject preset = presetFor(row.value(QStringLiteral("preset")).toString());
@@ -594,6 +595,13 @@ QJsonArray AIConfiguration::providerPresets()
   return catalog().value(QStringLiteral("presets")).toArray();
 }
 
+bool AIConfiguration::supportsImageInputOption(const QJsonObject &preset)
+{
+  const QString protocol = preset.value(QStringLiteral("protocol")).toString();
+  return protocol == QStringLiteral("openai-chat") || protocol == QStringLiteral("openai-responses") ||
+         protocol == QStringLiteral("azure-openai");
+}
+
 bool AIConfiguration::supportsMaximumOutputTokens(const QJsonObject &preset, const QString &baseUrl)
 {
   if(!preset.value(QStringLiteral("supportsMaxOutputTokens")).toBool())
@@ -758,6 +766,7 @@ AIConfiguration::Reply AIConfiguration::execute(const QStringList &arguments, co
       }
       QJsonArray models, capabilities;
       QJsonDocument fetchedEfforts;
+      bool imageInputChanged = false;
       bool outputTokenLimitChanged = false;
       // Qt 5.9 can invalidate a nested object's binary offsets when the owning row is edited.
       // Give options independent storage before changing the row and reinserting it.
@@ -811,6 +820,20 @@ AIConfiguration::Reply AIConfiguration::execute(const QStringList &arguments, co
         {
           const QString key = value.section(QLatin1Char('='), 0, 0);
           const QString setting = value.mid(key.size() + 1);
+          if(key == QStringLiteral("image_input"))
+          {
+            imageInputChanged = true;
+            if(setting.isEmpty() && value.contains(QLatin1Char('=')))
+              options.remove(key);
+            else if(setting == QStringLiteral("true") || setting == QStringLiteral("false"))
+              options[key] = setting == QStringLiteral("true");
+            else
+            {
+              reply.diagnostic = invalidSettings(key);
+              return reply;
+            }
+            continue;
+          }
           if(key == QStringLiteral("max_output_tokens"))
           {
             outputTokenLimitChanged = true;
@@ -858,6 +881,12 @@ AIConfiguration::Reply AIConfiguration::execute(const QStringList &arguments, co
           if(flag == QStringLiteral("--default-model"))
             row[QStringLiteral("model")] = value;
         }
+      }
+      if(imageInputChanged &&
+         !supportsImageInputOption(presetFor(row.value(QStringLiteral("preset")).toString())))
+      {
+        reply.diagnostic = invalidSettings(QStringLiteral("image_input"));
+        return reply;
       }
       if(outputTokenLimitChanged && options.contains(QStringLiteral("max_output_tokens")) &&
          !supportsMaximumOutputTokens(presetFor(row.value(QStringLiteral("preset")).toString()),
