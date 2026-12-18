@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import asyncio
 import json
-from types import SimpleNamespace
 from unittest import mock
 import httpx
 import pytest
@@ -11,6 +10,7 @@ from langchain_core.messages import HumanMessage
 
 from replaylab_agent.connectors import langchain_models
 from replaylab_agent.connectors import openai_compatibility
+from replaylab_agent.connectors import reasoning_shim
 from replaylab_agent.errors import ConfigurationError
 from replaylab_agent.profiles import Profile
 from replaylab_agent.provider_diagnostics import provider_failure_metadata
@@ -28,7 +28,8 @@ from replaylab_agent.reasoning_effort import native_reasoning_efforts
 ])
 def test_every_api_constructor_has_bounded_request_defaults(preset, url, options, constructor):
     profile = Profile(id="test", preset=preset, model="fixture-model", base_url=url, options=options)
-    with mock.patch.object(langchain_models, "_load") as load:
+    with mock.patch.object(langchain_models, "_load") as load, \
+         mock.patch.object(reasoning_shim, "install_reasoning_shim", return_value=None):
         langchain_models.build_chat_model(profile, environ={profile.key_env: "synthetic-key"})
     kwargs = getattr(load.return_value, constructor).call_args.kwargs
     assert kwargs["max_retries"] == 2
@@ -40,9 +41,8 @@ def test_every_api_constructor_has_bounded_request_defaults(preset, url, options
 
 def test_explicit_timeout_and_retry_override_remain_exact():
     profile = Profile(id="test", preset="ollama", model="fixture-model", options={"timeout_seconds": 42.5})
-    with mock.patch.object(langchain_models, "_load") as load:
-        langchain_models.build_chat_model(profile, max_retries=0)
-    kwargs = load.return_value.ChatOpenAI.call_args.kwargs
+    with mock.patch.object(reasoning_shim, "install_reasoning_shim", return_value=dict):
+        kwargs = langchain_models.build_chat_model(profile, max_retries=0)
     assert kwargs["max_retries"] == 0 and kwargs["timeout"] == 42.5
     assert kwargs["stream_chunk_timeout"] == 42.5
 
@@ -66,6 +66,25 @@ def test_azure_v1_constructs_real_sdk_without_legacy_version_or_deployment_prefi
     finally:
         model.root_client.close()
         asyncio.run(model.root_async_client.close())
+
+
+def test_vertex_serializes_task_review_tool_before_first_request():
+    from replaylab_agent.agent_report import TASK_REVIEW_TOOL_DESCRIPTION, TASK_REVIEW_TOOL_SCHEMA
+    from replaylab_agent.deep_engine import _langchain_tool
+
+    profile = Profile("test", "vertex", "gemini-2.5-flash",
+                      options={"project": "offline-fixture", "location": "us-central1"})
+    model = langchain_models.build_chat_model(profile, environ={})
+    tool = _langchain_tool("record_task_review", lambda **kwargs: None,
+                           TASK_REVIEW_TOOL_DESCRIPTION, TASK_REVIEW_TOOL_SCHEMA)
+    request = model._prepare_request_gemini(
+        [HumanMessage(content="fixture")], **model.bind_tools([tool]).kwargs
+    )
+    declaration = request.tools[0].function_declarations[0]
+    assert declaration.name == tool.name
+    for name in ("visual_checks", "reviewed_answer", "decision_request"):
+        assert name in declaration.parameters.properties
+        assert name not in declaration.parameters.required
 
 
 @pytest.mark.parametrize("options,expected", [
@@ -225,25 +244,45 @@ def _chat_response():
 
 
 def _transport_model(monkeypatch, handler, *, profile=None, reasoning_effort=""):
-    from langchain_openai import ChatOpenAI
+    # The shim imports ChatOpenAI independently of _load. Keep its real conversion
+    # methods and inject offline clients before any SDK request can run.
+    chat_class = reasoning_shim.install_reasoning_shim()
+    assert chat_class is not None
     sync = httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(500)))
     async_client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
     retry_delay = openai_compatibility._retry_delay
     monkeypatch.setattr(openai_compatibility, "_retry_delay",
                         lambda *args: None if retry_delay(*args) is None else 0)
 
-    class TestChatOpenAI(ChatOpenAI):
+    class TestChatOpenAI(chat_class):
         def __init__(self, **kwargs):
             super().__init__(**kwargs, http_client=sync, http_async_client=async_client)
 
-    monkeypatch.setattr(langchain_models, "_load", lambda *args: SimpleNamespace(
-        ChatOpenAI=TestChatOpenAI))
+    monkeypatch.setattr(reasoning_shim, "install_reasoning_shim", lambda: TestChatOpenAI)
     profile = profile or Profile(id="test", preset="custom-openai", model="fixture-model",
                                  base_url="https://api.invalid/v1", options={"api": "chat"})
     model = langchain_models.build_chat_model(
         profile, environ={profile.key_env: "synthetic-key"}, reasoning_effort=reasoning_effort
     )
+    assert isinstance(model, TestChatOpenAI)
     return model
+
+
+@pytest.mark.asyncio
+async def test_chat_preserves_provider_reasoning_separately_from_answer(monkeypatch):
+    async def handler(request):
+        payload = _chat_response()
+        payload["choices"][0]["message"]["reasoning_content"] = "fixture metadata"
+        return httpx.Response(200, json=payload)
+
+    model = _transport_model(monkeypatch, handler)
+    try:
+        answer = await model.ainvoke("fixture request")
+        assert answer.content == "done"
+        assert answer.additional_kwargs["reasoning_content"] == "fixture metadata"
+    finally:
+        model.root_client.close()
+        await model.root_async_client.close()
 
 
 @pytest.mark.asyncio

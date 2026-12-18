@@ -213,7 +213,8 @@ _CODEX_CONFIG_OVERRIDES = (
     "features.memories=false",
     "project_doc_max_bytes=0",
     "project_doc_fallback_filenames=[]",
-    "tools.view_image=true",
+    # Image viewing is a native tool. Codex 0.174 ignores tools.view_image
+    # and 0.178 rejects the entire app-server launch if it is passed via -c.
     'web_search="disabled"',
     'history.persistence="none"',
     "allow_login_shell=false",
